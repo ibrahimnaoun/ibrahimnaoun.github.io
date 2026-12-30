@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ibrahim Naoun, Data Scientist and Software Engineer</title>
+<meta name="claude:search" content="A dark, animated 3D portfolio for Ibrahim Naoun, data scientist and software engineer. A particle field changes shape on scroll, project cards tilt and filter, and a playable travelling salesman demo untangles a route. Links to GitHub and LinkedIn.">
+<style>
+:root{--bg:#05060f;--fg:#eef1ff;--mut:#9aa3c7;--a:#6ee7ff;--b:#a78bfa;--card:rgba(20,24,48,.62);--line:rgba(160,175,255,.18)}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 'Space Grotesk',system-ui,sans-serif;overflow-x:hidden}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+main,nav{position:relative;z-index:1}a{color:inherit;text-decoration:none}
+nav{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;padding:14px 6vw;backdrop-filter:blur(10px);background:rgba(5,6,15,.45)}
+nav b{letter-spacing:.04em}nav a{margin-left:18px;color:var(--mut)}nav a:hover{color:var(--a)}
+section{min-height:100vh;padding:110px 6vw 60px;max-width:1200px;margin:auto;display:flex;flex-direction:column;justify-content:center}
+h1{font-size:clamp(3rem,11vw,8rem);line-height:.95;letter-spacing:-.04em}
+.grad{background:linear-gradient(100deg,var(--a),var(--b),#f0abfc,var(--a));background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:g 8s linear infinite}@keyframes g{to{background-position:300%}}
+h2{font-size:clamp(2rem,5vw,3.4rem);letter-spacing:-.03em;margin-bottom:22px}
+.lead{max-width:560px;color:var(--mut);font-size:1.15rem;margin:18px 0 28px}
+#role{color:var(--a);font-size:clamp(1.1rem,3vw,1.7rem);min-height:1.6em;margin-top:18px}#role::after{content:'▍';animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
+.btn{display:inline-block;padding:12px 22px;border-radius:40px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;cursor:pointer;margin:0 10px 10px 0;transition:.25s}
+.btn:hover,.btn.on{border-color:var(--a);box-shadow:0 0 24px rgba(110,231,255,.3)}.btn.main{background:linear-gradient(100deg,var(--a),var(--b));color:#05060f;font-weight:700;border:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px;perspective:1000px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;backdrop-filter:blur(8px);transform-style:preserve-3d;transition:transform .15s,border-color .3s;display:flex;flex-direction:column;background-image:radial-gradient(300px at var(--x,50%) var(--y,-50%),rgba(110,231,255,.16),transparent 70%)}
+.card:hover,.card:focus-visible{border-color:var(--a)}.card h3{transform:translateZ(35px);line-height:1.25;margin-bottom:8px}.card p{color:var(--mut);transform:translateZ(18px);flex:1}
+.tag{display:inline-block;font-size:.75rem;border:1px solid var(--line);border-radius:20px;padding:2px 10px;margin:12px 5px 0 0}
+.rv{opacity:0;transform:translateY(50px) rotateX(12deg);transition:opacity .7s,transform .7s}.rv.in{opacity:1;transform:none}
+.stats{display:flex;flex-wrap:wrap;gap:36px;margin-top:30px}.stats b{display:block;font-size:2.6rem;color:var(--a)}.stats span{color:var(--mut)}
+#tsp{width:100%;height:min(60vh,440px);background:var(--card);border:1px solid var(--line);border-radius:20px;cursor:crosshair;touch-action:manipulation;margin-bottom:16px}
+.cloud .btn{animation:f 5s ease-in-out infinite alternate}@keyframes f{to{transform:translateY(-10px)}}
+@media(max-width:600px){nav b{display:none}nav{justify-content:center}}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap">
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<nav><b>IN<span class="grad">.</span></b><div><a href="#about">About</a><a href="#work">Work</a><a href="#lab">Lab</a><a href="#contact">Contact</a></div></nav>
+<main>
+<section id="home">
+  <h1>Ibrahim<br><span class="grad">Naoun</span></h1>
+  <div id="role">Data Scientist &amp; Software Engineer</div>
+  <p class="lead">Turning real-world problems into data-driven and AI-powered solutions.</p>
+  <div><a class="btn main" href="#work">See my work</a><a class="btn" href="https://github.com/ibrahimnaoun" target="_blank" rel="noopener">GitHub ↗</a></div>
+</section>
+<section id="about">
+  <h2 class="rv">Real data. Real problems.<br><span class="grad">Real solutions.</span></h2>
+  <p class="lead rv">I focus on machine learning, user behavior analysis, LLMs and automation, and I like building tools with real business and societal impact.</p>
+  <div class="stats rv"><div><b data-n="26" data-s="M+">26M+</b><span>listening records analyzed</span></div><div><b data-n="15">15</b><span>projects featured here</span></div></div>
+  <div class="cloud rv" id="stack" style="margin-top:36px"></div>
+</section>
+<section id="work">
+  <h2 class="rv">Selected <span class="grad">work</span></h2>
+  <div id="filters" class="rv" style="margin-bottom:18px"></div>
+  <div class="grid" id="cards"></div>
+</section>
+<section id="lab">
+  <h2 class="rv">The <span class="grad">lab</span></h2>
+  <p class="lead">A tiny travelling salesman demo, a nod to my TSP benchmark project. Tap to add cities and watch 2-opt untangle the route.</p>
+  <canvas id="tsp" aria-label="Route optimisation demo"></canvas>
+  <div><button class="btn main" id="shuf">Shuffle cities</button><button class="btn" id="clr">Clear</button><span id="len" style="color:var(--mut)" aria-live="polite"></span></div>
+</section>
+<section id="contact" style="text-align:center;align-items:center">
+  <h2 class="rv">Let's <span class="grad">connect</span></h2>
+  <p class="lead rv">Have a problem that data or AI could solve? I'd like to hear about it.</p>
+  <div class="rv"><a class="btn main" href="https://linkedin.com/in/ibrahim-naoun" target="_blank" rel="noopener">LinkedIn ↗</a><a class="btn" href="https://github.com/ibrahimnaoun" target="_blank" rel="noopener">GitHub ↗</a><a class="btn" href="https://www.datascienceportfol.io/ibrahimnaoun" target="_blank" rel="noopener">Data portfolio ↗</a></div>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s), still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// [title, repo, description, tags, category]
+const P=[
+['Ibrahim Nexus','ibrahim-nexus','AI chatbot portfolio assistant trained on my projects and work.','TypeScript,LLM,Vector DB','AI'],
+['Penny Stock Strategy Scanner','AI-Powered-Penny-Stock-Strategy-Scanner','Automated scanner for high-probability penny stock setups in off-market sessions.','Python,Pandas,TA-Lib','AI'],
+['Healthcare Translator','Healthcare-Translator','LLM-based multilingual medical assistant to aid diagnosis and explanation.','TypeScript,React,LLMs','AI'],
+['Music App User Behavior','User-Behavior-Analysis-in-a-Music-Streaming-App','Insights from 26M+ listening records to predict user upgrades.','Python,Pandas,ML','Data'],
+['A/B Test Simulation','A-B-Test-Simulation','Simulates and visualizes controlled experiments across different metrics.','Python,Jupyter','Data'],
+['Interview & Offer Analysis','Insights-into-Interview-and-Role-Acceptance','What factors drive job offers and candidate decisions?','Python,ML,Analytics','Data'],
+['Weather, Income & IQ','Analyzing-the-Effect-of-Weather-and-Income-on-IQ-Across-Countries','Socioeconomic and climate factors in national IQ figures across countries.','Python,Data Viz','Data'],
+['TSP Benchmark GUI','TRAVELING-SALESMAN-PROBLEM-Benchmark-','GUI comparing optimization algorithms for the travelling salesman problem.','Python,PyQt5','Software'],
+['Learning Maps API','Learning-Maps-API','Java practice project using the Google Maps API.','Java,Maps API','Software'],
+['Titanic Survival','Titanic-Survival-Prediction','Survival prediction.','Archive','Archive'],
+['Automobile Sales','Historical-Automobile-Sales','Historical automobile sales.','Archive','Archive'],
+['Stock Data','Extracting-and-Visualizing-Stock-Data','Extracting and visualizing stock data.','Archive','Archive'],
+['Rain in Australia','Rain-Prediction-in-Australia','Rain prediction.','Archive','Archive'],
+['King County House Sales','Analyse-House-Sales-in-King-County-USA','Analysis of house sales in King County, USA.','Archive','Archive'],
+['SpaceX Falcon 9 Landing','SpaceX-Falcon9-1st-stage-Success-Landing-Prediction','Predicting first-stage landing success.','Archive','Archive']];
+$('#cards').innerHTML=P.map(([t,r,d,g,c])=>`<a class="card rv" data-c="${c}" href="https://github.com/ibrahimnaoun/${r}" target="_blank" rel="noopener"><h3>${t}</h3><p>${d}</p><div>${g.split(',').map(x=>`<span class="tag">${x}</span>`).join('')}</div></a>`).join('');
+$('#stack').innerHTML='Python Pandas Scikit-learn SQL LLMs LangChain Java TypeScript React Tailwind Streamlit Docker Tableau'.split(' ').map((s,i)=>`<span class="btn" style="animation-delay:-${i*.7}s;cursor:default">${s}</span>`).join('');
+const show=f=>{document.querySelectorAll('.card').forEach(c=>c.style.display=f==='All'||c.dataset.c===f||(f==='Featured'&&c.dataset.c!=='Archive')?'':'none');document.querySelectorAll('#filters button').forEach(b=>{b.classList.toggle('on',b.textContent===f);b.setAttribute('aria-pressed',b.textContent===f)})};
+['Featured','AI','Data','Software','Archive','All'].forEach(f=>{const b=document.createElement('button');b.className='btn';b.textContent=f;b.onclick=()=>show(f);$('#filters').append(b)});show('Featured');
+if(!still)document.querySelectorAll('.card').forEach(c=>{
+  c.onpointermove=e=>{if(e.pointerType!=='mouse')return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.transform=`rotateX(${(.5-y)*14}deg) rotateY(${(x-.5)*14}deg)`;c.style.setProperty('--x',x*100+'%');c.style.setProperty('--y',y*100+'%')};
+  c.onpointerleave=()=>c.style.transform=''});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;el.classList.add('in');io.unobserve(el);
+  if(!still)el.querySelectorAll('[data-n]').forEach(b=>{const t0=performance.now(),tick=t=>{const k=Math.min(1,(t-t0)/1200);b.textContent=Math.round(b.dataset.n*k)+(b.dataset.s||'');k<1&&requestAnimationFrame(tick)};requestAnimationFrame(tick)});
+  setTimeout(()=>el.classList.remove('rv','in'),900)}),{threshold:.08});
+document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+const roles=['Data Scientist & Software Engineer','Machine Learning & LLMs','User Behavior Analysis','Automation builder'];
+if(!still){let r=0,i=roles[0].length,d=-1;(function type(){i+=d;$('#role').textContent=roles[r].slice(0,i);let w=d<0?30:65;if(i===0){d=1;r=(r+1)%roles.length}else if(i===roles[r].length){d=-1;w=1800}setTimeout(type,w)})()}
+
+// 3D particle field: sphere -> torus knot -> helix -> wave -> galaxy
+try{
+  const R=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:true,alpha:true}),S=new THREE.Scene(),C=new THREE.PerspectiveCamera(60,1,.1,100);C.position.z=9;
+  const N=innerWidth<700?2200:5000, rnd=()=>Math.random()-.5;
+  const shape=f=>{const a=new Float32Array(N*3);for(let i=0;i<N;i++)a.set(f(i/N,i),i*3);return a};
+  const shapes=[
+    shape((u,i)=>{const y=1-2*u,q=Math.sqrt(1-y*y),t=i*2.39996;return[3.2*q*Math.cos(t),3.2*y,3.2*q*Math.sin(t)]}),
+    shape(u=>{const t=u*Math.PI*2,r=2+Math.cos(3*t);return[r*Math.cos(2*t)+rnd()*.5,r*Math.sin(2*t)+rnd()*.5,Math.sin(3*t)*1.4+rnd()*.5]}),
+    shape((u,i)=>{const y=u*9-4.5,t=y*1.6+(i%2)*Math.PI,k=i%9?1.8:1.8*Math.random()*2-1.8;return[k*Math.cos(t)+rnd()*.2,y,k*Math.sin(t)+rnd()*.2]}),
+    shape((u,i)=>{const n=Math.ceil(Math.sqrt(N)),x=(i%n/n-.5)*13,z=((i/n|0)/n-.5)*13;return[x,Math.sin(x)*Math.cos(z)*.9-1.5,z]}),
+    shape((u,i)=>{const r=Math.pow(Math.random(),.6)*5,t=r*1.3+(i%4)*Math.PI/2+rnd()*.4;return[r*Math.cos(t),rnd()*.5,r*Math.sin(t)]})];
+  const G=new THREE.BufferGeometry(),pos=shapes[0].slice(),col=new Float32Array(N*3),c=new THREE.Color();
+  for(let i=0;i<N;i++){c.setHSL(.52+.3*i/N,.9,.65);col.set([c.r,c.g,c.b],i*3)}
+  G.setAttribute('position',new THREE.BufferAttribute(pos,3));G.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const pts=new THREE.Points(G,new THREE.PointsMaterial({size:.045,vertexColors:true,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false}));S.add(pts);
+  const core=new THREE.Mesh(new THREE.IcosahedronGeometry(1.4,1),new THREE.MeshBasicMaterial({color:0xa78bfa,wireframe:true,transparent:true,opacity:.25}));S.add(core);
+  let mx=0,my=0,boom=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});addEventListener('pointerdown',()=>boom=1);
+  const size=()=>{R.setPixelRatio(Math.min(devicePixelRatio,1.8));R.setSize(innerWidth,innerHeight,false);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()};size();addEventListener('resize',size);
+  const sec=[...document.querySelectorAll('section')];
+  (function loop(t){
+    let k=0;sec.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.5)k=i});
+    const to=shapes[k];for(let i=0;i<N*3;i++)pos[i]+=(to[i]*(1+boom*.35)-pos[i])*(still?1:.045);
+    G.attributes.position.needsUpdate=true;boom*=.93;
+    const T=still?0:(t||0)*.001;pts.rotation.y=T*.12+mx*.8;pts.rotation.x=my*.5+(k===3?.35:k===4?.6:0);
+    core.rotation.set(T*.3,T*.2,0);core.visible=k<2;
+    pts.position.x=innerWidth>900&&k===0?2.6:0;core.position.x=pts.position.x;
+    pts.material.opacity=k===0||k===4?.85:.45;
+    R.render(S,C);requestAnimationFrame(loop)})();
+}catch(e){$('#gl').style.background='radial-gradient(circle at 70% 30%,#1b1f4a,#05060f 60%)'}
+
+// TSP demo with 2-opt
+const cv=$('#tsp'),x=cv.getContext('2d');let pts2=[],w=0,h=0;
+const dist=(a,b)=>Math.hypot((a[0]-b[0])*w,(a[1]-b[1])*h);
+const shuffle=()=>pts2=Array.from({length:28},()=>[.05+Math.random()*.9,.07+Math.random()*.86]);
+function step(){const n=pts2.length;for(let i=0;i<n-1;i++)for(let j=i+2;j<n;j++){if(i===0&&j===n-1)continue;const a=pts2[i],b=pts2[i+1],c=pts2[j],d=pts2[(j+1)%n];if(dist(a,c)+dist(b,d)<dist(a,b)+dist(c,d)-.5){pts2.splice(i+1,j-i,...pts2.slice(i+1,j+1).reverse());return true}}return false}
+function draw(){w=cv.clientWidth;h=cv.clientHeight;if(cv.width!==w*2||cv.height!==h*2){cv.width=w*2;cv.height=h*2}x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,w,h);
+  const busy=step();x.beginPath();pts2.forEach((p,i)=>x[i?'lineTo':'moveTo'](p[0]*w,p[1]*h));x.closePath();x.strokeStyle=busy?'#a78bfa':'#6ee7ff';x.lineWidth=2;x.stroke();
+  x.fillStyle='#fff';pts2.forEach(p=>{x.beginPath();x.arc(p[0]*w,p[1]*h,4,0,7);x.fill()});
+  const L=pts2.reduce((s,p,i)=>s+dist(p,pts2[(i+1)%pts2.length]),0),txt=pts2.length?`${pts2.length} cities · length ${Math.round(L)} · ${busy?'optimising…':'no more 2-opt gains'}`:'Tap the box to add cities';
+  if($('#len').textContent!==txt)$('#len').textContent=txt;setTimeout(draw,still?16:90)}
+cv.onclick=e=>{const r=cv.getBoundingClientRect();if(pts2.length<80)pts2.push([(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height])};
+$('#shuf').onclick=shuffle;$('#clr').onclick=()=>pts2=[];shuffle();draw();
+</script>
+</body>
+</html>
